@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCM Appraisal Portal — Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--y:#FCB900;--yl:#FFF8E1;--dark:#101018;--bg:#F7F7F5;--w:#fff;--bd:#E2E2DC;--tx:#1A1A18;--mt:#6B6B67;--ok:#16A34A;--er:#DC2626;--info:#2563EB;--f:system-ui,-apple-system,sans-serif}
+body{font-family:var(--f);background:var(--bg);min-height:100vh}
+.scr{display:none}.scr.on{display:block}
+
+/* ── HEADER ── */
+.hdr{background:var(--dark);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-text{color:#fff;font-size:13px;font-weight:800;letter-spacing:.6px;line-height:1.25;text-transform:uppercase}
+.cy-pill{border:1.5px solid var(--y);color:var(--y);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px}
+.av-wrap{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.6);font-size:12px}
+.avt{width:28px;height:28px;border-radius:50%;background:#2A2A38;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ── STEPPER (own appraisal) ── */
+.stepper-bar{background:var(--w);border-bottom:1px solid var(--bd);padding:14px 24px 0;position:sticky;top:56px;z-index:100}
+.stepper-inner{max-width:960px;margin:0 auto;display:flex;align-items:flex-start}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer}
+.step:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--bd);z-index:0}
+.step.done:not(:last-child)::after,.step.active:not(:last-child)::after{background:var(--y)}
+.step-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--mt);z-index:1;transition:all .2s}
+.step.done .step-dot{background:var(--y);border-color:var(--y);color:var(--dark)}
+.step.active .step-dot{background:var(--dark);border-color:var(--dark);color:#fff}
+.step.locked .step-dot{background:#F0F0EE;border-color:var(--bd);color:#bbb;cursor:not-allowed}
+.step-lbl{font-size:9px;color:var(--mt);margin-top:5px;text-align:center;font-weight:500;line-height:1.3;padding-bottom:10px;max-width:68px}
+.step.active .step-lbl{color:var(--tx);font-weight:700}
+.step.done .step-lbl{color:var(--ok)}
+.step.locked .step-lbl,.step.locked{color:#bbb;cursor:not-allowed}
+
+/* ── REVIEW STEPPER ── */
+.review-bar{background:var(--w);border-bottom:1px solid var(--bd);padding:14px 24px 0;position:sticky;top:56px;z-index:100}
+
+/* ── LAYOUT ── */
+.wrap{max-width:960px;margin:0 auto;padding:26px 24px}
+
+/* ── BUTTONS ── */
+.btn{border:none;padding:9px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f);transition:all .15s}
+.btn-p{background:var(--y);color:var(--dark)}.btn-p:hover{background:#e8a900}
+.btn-s{background:var(--w);color:var(--tx);border:1px solid var(--bd)}.btn-s:hover{background:var(--bg)}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#15803d}
+.btn-full{width:100%}
+.btn-sm{padding:6px 13px;font-size:12px}
+
+/* ── LOGIN ── */
+.login-shell{background:#E8E8E6;min-height:100vh;display:flex;flex-direction:column}
+.login-tag{height:40px;display:flex;align-items:center;padding:0 28px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#888;text-transform:uppercase}
+.login-panel{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.card{background:var(--w);border-radius:12px;width:100%;max-width:320px;padding:36px 30px;text-align:center;box-shadow:0 2px 28px rgba(0,0,0,.1)}
+.card h1{font-size:20px;font-weight:700;color:var(--tx);letter-spacing:-.4px;margin-bottom:8px}
+.card-sub{font-size:13px;color:#888;line-height:1.65;margin-bottom:22px}
+.fld{text-align:left;margin-bottom:14px}
+.fld label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px}
+.fld label span{color:var(--y)}
+.fld input{width:100%;border:1.5px solid #D5D5D5;border-radius:7px;padding:10px 13px;font-size:14px;color:var(--tx);outline:none;font-family:var(--f);transition:border .15s;background:#FAFAFA}
+.fld input:focus{border-color:var(--y);background:#fff}
+.fld input.err{border-color:var(--er)}
+.err-txt{font-size:11px;color:var(--er);margin-top:4px;display:none}.err-txt.on{display:block}
+.cta-btn{width:100%;border:none;border-radius:7px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.cta-send{background:var(--y);color:var(--dark)}.cta-send:hover{background:#e8a900}
+.cta-sending{background:#EEEEE8;color:#aaa;cursor:not-allowed}
+.cta-open{background:var(--y);color:var(--dark)}
+.spin{width:13px;height:13px;border:2px solid #bbb;border-top-color:#777;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.help-txt{font-size:12px;color:#aaa;margin-top:14px}
+.help-txt a{color:var(--y);text-decoration:none;font-weight:500}
+.email-icon-ring{width:54px;height:54px;border-radius:50%;background:var(--yl);border:2px solid var(--y);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+
+/* ── DASHBOARD TABS ── */
+.db-tab-bar{background:var(--w);border-bottom:1px solid var(--bd)}
+.db-tab-inner{max-width:960px;margin:0 auto;padding:0 24px;display:flex}
+.db-tab{padding:14px 16px;font-size:13px;font-weight:500;color:var(--mt);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all .15s;user-select:none}
+.db-tab:hover{color:var(--tx)}
+.db-tab.on{color:var(--tx);font-weight:700;border-bottom-color:var(--y)}
+
+/* ── DASHBOARD ── */
+.db-h1{font-size:22px;font-weight:700;color:var(--tx);letter-spacing:-.4px;margin-bottom:18px}
+
+/* Phase stepper (employee-style, horizontal) */
+.phase-stepper{display:flex;align-items:flex-start;margin-bottom:20px}
+.ph-item{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+.ph-item:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--bd);z-index:0}
+.ph-item.ph-done:not(:last-child)::after{background:var(--y)}
+.ph-item.ph-act:not(:last-child)::after{background:var(--y)}
+.ph-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--mt);z-index:1}
+.ph-item.ph-done .ph-dot{background:var(--y);border-color:var(--y);color:var(--dark)}
+.ph-item.ph-act .ph-dot{background:var(--dark);border-color:var(--dark);color:#fff}
+.ph-item.ph-lock .ph-dot{background:#F0F0EE;border-color:var(--bd);color:#bbb}
+.ph-lbl{font-size:9px;color:var(--mt);margin-top:5px;text-align:center;font-weight:500;line-height:1.3;max-width:64px}
+.ph-item.ph-act .ph-lbl{color:var(--tx);font-weight:700}
+.ph-item.ph-done .ph-lbl{color:var(--ok)}
+.ph-item.ph-lock .ph-lbl{color:#bbb}
+
+/* Phase card wrapping stepper */
+.phase-card{background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:20px}
+
+/* My Appraisal action banner */
+.my-ap-card{background:var(--yl);border:1px solid #FFE082;border-radius:8px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.my-ap-t{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.my-ap-s{font-size:12px;color:#7B5800}
+
+/* Team card */
+.team-card{background:var(--w);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.team-card-hdr{padding:13px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.team-card-t{font-size:13px;font-weight:700;color:var(--tx)}
+.team-card-s{font-size:11px;color:var(--mt)}
+.team-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--bd);transition:background .1s}
+.team-row:last-child{border-bottom:none}
+.team-row:hover{background:#FAFAFA}
+.team-row-left{display:flex;align-items:center;gap:12px}
+.mem-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.mem-name{font-size:13px;font-weight:600;color:var(--tx)}
+.mem-role{font-size:11px;color:var(--mt);margin-top:1px}
+.team-row-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sp{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.sp-p{background:#F5F5F0;color:var(--mt)}
+.sp-o{background:var(--yl);color:#7B5800}
+.sp-d{background:#F0FDF4;color:var(--ok)}
+.sp-s{background:#EFF6FF;color:var(--info)}
+.cta-link{font-size:12px;font-weight:700;color:var(--dark);text-decoration:underline;cursor:pointer;text-underline-offset:2px;white-space:nowrap}
+.cta-link:hover{color:var(--info)}
+
+/* ── FORM SHARED ── */
+.fh{margin-bottom:20px}
+.fh h2{font-size:19px;font-weight:700;color:var(--tx);letter-spacing:-.3px}
+.fh p{font-size:13px;color:var(--mt);margin-top:3px;line-height:1.6}
+.ff{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid var(--bd);margin-top:20px}
+.foot-scores{display:flex;gap:10px}
+.fscore{background:var(--w);border:1px solid var(--bd);border-radius:7px;padding:7px 14px;text-align:center}
+.fsv{font-size:18px;font-weight:700;color:var(--tx)}.fsl{font-size:10px;color:var(--mt)}
+.foot-btns{display:flex;gap:8px}
+.step-info{font-size:12px;color:var(--mt)}
+
+/* ── DOC GUIDE ── */
+.dg-badge{display:inline-flex;align-items:center;border:1.5px solid var(--tx);border-radius:20px;padding:4px 15px;font-size:12px;font-weight:600;color:var(--tx);margin-bottom:14px}
+.dg-intro{font-size:13px;color:var(--mt);line-height:1.75;margin-bottom:8px}
+.hr{border:none;border-top:1px solid var(--bd);margin:22px 0}
+.dg-sec{background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:20px 24px;margin-bottom:12px}
+.dg-sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.dg-icon{width:38px;height:38px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.dg-sec-title{font-size:15px;font-weight:700;color:var(--tx)}
+.dg-sec-body{font-size:13px;color:var(--mt);line-height:1.75;margin-bottom:12px}
+.dg-def{border-left:3px solid var(--y);padding:9px 14px;margin-bottom:9px;background:#FAFAF8;border-radius:0 6px 6px 0}
+.dg-def:last-child{margin-bottom:0}
+.dg-def-t{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:2px}
+.dg-def-b{font-size:13px;color:var(--mt);line-height:1.6}
+.dg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:4px}
+.dg-li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--tx)}
+.dg-li::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--y);flex-shrink:0}
+
+/* ── KPI CALC ACCORDION ── */
+.acc{background:var(--w);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.acc-hdr{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.acc-hdr:hover{background:#FAFAF8}
+.acc-title{font-size:14px;font-weight:700;color:var(--tx)}
+.acc-sub{font-size:12px;color:var(--mt);margin-top:2px}
+.acc-arrow{font-size:12px;color:var(--mt);transition:transform .2s}
+.acc-arrow.open{transform:rotate(180deg)}
+.acc-body{padding:4px 18px 20px;border-top:1px solid var(--bd)}
+.calc-formula{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}
+.calc-box{background:#F5F5F2;border-radius:8px;padding:14px;text-align:center}
+.calc-box-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--mt);margin-bottom:6px}
+.calc-box-val{font-size:19px;font-weight:800;color:var(--tx)}
+.calc-box-sub{font-size:10px;color:var(--mt);margin-top:4px}
+.calc-op{font-size:24px;color:#ccc;text-align:center}
+.calc-tbl{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:13px}
+.calc-tbl th{padding:8px 12px;font-size:11px;font-weight:700;color:var(--mt);text-align:left;border-bottom:2px solid var(--y)}
+.calc-tbl td{padding:11px 12px;color:var(--tx);border-bottom:1px solid var(--bd)}
+.calc-tbl tr:last-child td{border-bottom:none}
+.fpill{background:#EEEEE8;border-radius:20px;padding:3px 10px;font-size:11px;color:var(--tx)}
+.calc-ex{font-size:12px;color:var(--mt);text-align:right}
+.grade-lbl{font-size:12px;font-weight:700;color:var(--tx);margin-bottom:10px}
+.grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g-box{border-radius:10px;padding:16px 8px;text-align:center}
+.g-box-A{background:#E8F5E9}.g-box-B{background:#E3F2FD}.g-box-C{background:#FFF3E0}.g-box-D{background:#FFEBEE}
+.g-grade{font-size:30px;font-weight:800;margin-bottom:4px}
+.g-box-A .g-grade{color:#2E7D32}.g-box-B .g-grade{color:#1565C0}.g-box-C .g-grade{color:#E65100}.g-box-D .g-grade{color:var(--er)}
+.g-name{font-size:11px;font-weight:600;color:var(--tx);margin-bottom:4px;line-height:1.3}
+.g-rng{font-size:11px;font-weight:700;color:var(--mt)}
+
+/* ── KPI TABLE ── */
+.obj-card{background:var(--w);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.obj-hdr{background:var(--dark);padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
+.obj-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.4);white-space:nowrap}
+.obj-title{font-size:13px;font-weight:600;color:#fff}
+.kpi-hdr{display:grid;grid-template-columns:1fr 68px 90px 90px 84px 62px;gap:0;padding:8px 18px;background:#FAFAF8;border-bottom:1px solid var(--bd)}
+.kh{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mt)}
+.kpi-row{display:grid;grid-template-columns:1fr 68px 90px 90px 84px 62px;gap:0;padding:12px 18px;border-bottom:1px solid var(--bd);align-items:center}
+.kpi-row.last{border-bottom:none}
+.kn{font-size:13px;color:var(--tx);font-weight:500}
+.kw{font-size:12px;font-weight:700;color:var(--dark);text-align:center;background:var(--yl);border-radius:20px;padding:2px 0;margin:0 8px}
+.kt{font-size:13px;color:var(--mt);text-align:center}
+.ki input{width:74px;text-align:center;border:1.5px solid var(--bd);border-radius:6px;padding:6px 8px;font-size:13px;color:var(--tx);outline:none;font-family:var(--f);transition:border .15s}
+.ki input:focus{border-color:var(--y)}
+.kpct{font-size:12px;color:var(--mt);text-align:center;font-weight:500}
+.kpct.v{color:var(--tx);font-weight:600}
+.gtag{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;font-size:11px;font-weight:700}
+.gA{background:#F0FDF4;color:var(--ok)}.gB{background:#EFF6FF;color:var(--info)}.gC{background:#FFF3E0;color:#E65100}.gD{background:#FEF2F2;color:var(--er)}.gN{background:var(--bg);color:var(--mt)}
+.kpi-cmt{padding:8px 18px 12px;background:#FAFAF8;border-top:1px solid var(--bd)}
+.kpi-cmt label{font-size:10px;color:var(--mt);display:block;margin-bottom:4px}
+.kpi-cmt textarea{width:100%;border:1px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:12px;resize:none;height:44px;background:var(--w);outline:none;font-family:var(--f)}
+.kpi-cmt textarea:focus{border-color:var(--y)}
+.extra-box{background:#FAFAFA;border:1.5px dashed var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.extra-note{font-size:12px;color:var(--mt);font-style:italic;line-height:1.6;background:var(--w);border:1px solid var(--bd);border-radius:6px;padding:9px 12px;margin-bottom:10px}
+.extra-inp{display:flex;gap:8px}
+.extra-inp input{flex:1;border:1px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:13px;outline:none;font-family:var(--f)}
+.extra-inp input:focus{border-color:var(--y)}
+.extra-inp button{background:var(--w);border:1px solid var(--bd);border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer;color:var(--mt);font-family:var(--f)}
+.extra-inp button:hover{border-color:var(--y);color:var(--dark)}
+
+/* ── VB ── */
+.vb-card{background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:10px}
+.vb-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.vb-name{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.vb-desc{font-size:12px;color:var(--mt);margin-bottom:13px;line-height:1.55}
+.vb-pill{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.vbp-n{background:#F5F5F0;color:var(--mt)}.vbp-r{background:var(--yl);color:#7B5800}
+.r-row{display:flex;gap:5px}
+.r-btn{flex:1;padding:7px 3px;border:1.5px solid var(--bd);border-radius:7px;background:var(--w);cursor:pointer;text-align:center;transition:all .15s;font-family:var(--f)}
+.r-btn:hover{border-color:var(--y);background:var(--yl)}
+.r-btn.sel{border-color:var(--dark);background:var(--dark)}
+.r-lbl{font-size:9px;font-weight:600;color:var(--mt);display:block;line-height:1.2}
+.r-sc{font-size:13px;font-weight:700;color:var(--mt);display:block;margin-top:2px}
+.r-btn.sel .r-lbl,.r-btn.sel .r-sc{color:#fff}
+
+/* ── LEARNING ── */
+.lrn-hdr{display:grid;grid-template-columns:1fr 1fr 1fr 32px;gap:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mt);background:var(--w);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.lrn-row{background:var(--w);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr 1fr 32px;gap:10px;align-items:center}
+.lrn-inp{border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:13px;outline:none;font-family:var(--f);width:100%}
+.lrn-inp:focus{border-color:var(--y)}
+.rm-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--bd);background:var(--w);cursor:pointer;color:var(--mt);font-size:16px}
+.rm-btn:hover{background:#FEF2F2;border-color:var(--er);color:var(--er)}
+.add-btn{border:1.5px dashed var(--bd);border-radius:8px;padding:11px;width:100%;background:transparent;cursor:pointer;font-size:13px;color:var(--mt);font-family:var(--f);margin-bottom:14px}
+.add-btn:hover{border-color:var(--y);color:var(--dark);background:var(--yl)}
+
+/* ── SUMMARY ── */
+.summ-tbl{background:var(--w);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.summ-tbl table{width:100%;border-collapse:collapse}
+.summ-tbl th{background:#FAFAF8;padding:10px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mt);text-align:left;border-bottom:1px solid var(--bd)}
+.summ-tbl td{padding:13px 16px;font-size:13px;color:var(--tx);border-bottom:1px solid var(--bd)}
+.summ-tbl tr:last-child td{border-bottom:none}
+.pending-grade{background:#F7F7F5;border:1px dashed var(--bd);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mt);margin-bottom:4px}
+.notice{background:var(--yl);border:1px solid #FFE082;border-radius:8px;padding:12px 16px;font-size:13px;color:#7B5800;margin-bottom:18px;line-height:1.55}
+
+/* ── CONFIRM ── */
+.confirm-page{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;background:var(--bg);padding:40px 20px}
+.confirm-card{background:var(--w);border:1px solid var(--bd);border-radius:14px;max-width:420px;width:100%;padding:42px 34px;text-align:center}
+.check-ring{width:66px;height:66px;border-radius:50%;background:#F0FDF4;border:2px solid var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px}
+.confirm-card h2{font-size:21px;font-weight:700;color:var(--tx);letter-spacing:-.3px;margin-bottom:8px}
+.confirm-card p{font-size:13px;color:var(--mt);line-height:1.65;margin-bottom:22px}
+.conf-detail{background:#FAFAF8;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;text-align:left;margin-bottom:22px}
+.cd{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.cd:last-child{border-bottom:none}
+.cd .cl{color:var(--mt)}.cd .cv{font-weight:700;color:var(--tx)}
+
+/* ── KPI SETUP (manager setting for team) ── */
+.kpi-setup-hdr{display:grid;grid-template-columns:1fr 120px 100px 36px;gap:0;padding:8px 16px;background:#FAFAF8;border-bottom:1px solid var(--bd)}
+.kpi-setup-row{display:grid;grid-template-columns:1fr 120px 100px 36px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--bd);align-items:center}
+.kpi-setup-row:last-child{border-bottom:none}
+.kinp{border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--tx);outline:none;width:100%;font-family:var(--f)}
+.kinp:focus{border-color:var(--y)}
+.w-inp{border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--tx);outline:none;width:80px;text-align:center;font-family:var(--f)}
+.w-inp:focus{border-color:var(--y)}
+.t-inp{border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--tx);outline:none;width:90px;text-align:center;font-family:var(--f)}
+.t-inp:focus{border-color:var(--y)}
+.wt-bar{background:var(--w);border:1px solid var(--bd);border-radius:8px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wt-txt{font-size:14px;font-weight:700}
+.wt-hint{font-size:12px;color:var(--mt);margin-top:2px}
+.wt-ok{color:var(--ok)}.wt-warn{color:#D97706}.wt-err{color:var(--er)}
+.add-kpi-btn{border:1.5px dashed var(--bd);border-radius:8px;padding:11px;width:100%;background:transparent;cursor:pointer;font-size:13px;color:var(--mt);font-family:var(--f);transition:all .15s;margin-bottom:14px}
+.add-kpi-btn:hover{border-color:var(--y);color:var(--tx);background:var(--yl)}
+
+/* ══ REVIEW SIDE BY SIDE ══ */
+.review-header{background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.rev-emp{display:flex;align-items:center;gap:12px}
+.rev-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.rev-name{font-size:15px;font-weight:700;color:var(--tx)}
+.rev-role{font-size:12px;color:var(--mt);margin-top:2px}
+.rev-scores{display:flex;gap:10px}
+.rev-score{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:7px 14px;text-align:center}
+.rev-score-v{font-size:18px;font-weight:700;color:var(--tx)}
+.rev-score-l{font-size:10px;color:var(--mt)}
+
+.sbs-wrap{background:var(--w);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.sbs-cols{display:grid;grid-template-columns:1fr 1fr}
+.sbs-col-hdr{padding:11px 18px;border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.sbs-col-hdr.emp{background:#FAFAF8;color:var(--mt);border-right:1px solid var(--bd)}
+.sbs-col-hdr.mgr{background:var(--yl);color:#7B5800}
+.sbs-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.sbs-dot.emp{background:#6B6B67}.sbs-dot.mgr{background:var(--y)}
+.sbs-kpi-section{border-bottom:1px solid var(--bd)}
+.sbs-kpi-section:last-child{border-bottom:none}
+.sbs-kpi-name-bar{padding:8px 18px;background:#FAFAF8;border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+.sbs-kpi-wt{display:inline-block;background:var(--yl);color:#7B5800;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700}
+.sbs-kpi-pair{display:grid;grid-template-columns:1fr 1fr}
+.sbs-kpi-cell{padding:14px 18px}
+.sbs-kpi-cell.emp{border-right:1px solid var(--bd);background:#FAFAF8}
+.sbs-kpi-cell.mgr{background:var(--w)}
+.sbs-score-big{font-size:22px;font-weight:700;color:var(--tx)}
+.sbs-score-sub{font-size:12px;color:var(--mt);margin-top:2px}
+.sbs-achieved{font-size:12px;font-weight:500;color:var(--mt);margin-top:4px}
+.sbs-achieved.v{color:var(--tx);font-weight:600}
+.sbs-comment-ro{font-size:12px;color:var(--mt);background:#EEEEE8;border-radius:6px;padding:8px 10px;margin-top:8px;line-height:1.5;font-style:italic}
+.sbs-inp input{width:90px;text-align:center;border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:15px;font-weight:600;color:var(--tx);outline:none;font-family:var(--f);transition:border .15s}
+.sbs-inp input:focus{border-color:var(--y)}
+.sbs-cmt textarea{width:100%;border:1.5px solid var(--bd);border-radius:6px;padding:7px 10px;font-size:12px;resize:none;height:52px;background:var(--w);outline:none;font-family:var(--f);margin-top:8px}
+.sbs-cmt textarea:focus{border-color:var(--y)}
+.sbs-vb-pair{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd)}
+.sbs-vb-pair:last-child{border-bottom:none}
+.sbs-vb-cell{padding:14px 18px}
+.sbs-vb-cell.emp{border-right:1px solid var(--bd);background:#FAFAF8}
+.sbs-vb-cell.mgr{background:var(--w)}
+.sbs-vb-name{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.sbs-vb-desc{font-size:12px;color:var(--mt);margin-bottom:10px;line-height:1.5}
+.sbs-sel-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--dark);color:#fff}
+.tot-bar{display:grid;grid-template-columns:1fr 1fr;background:var(--dark);border-radius:0 0 10px 10px;margin-bottom:4px}
+.tot-col{padding:14px 20px}
+.tot-col:first-child{border-right:1px solid rgba(255,255,255,.1)}
+.tot-lbl{font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px}
+.tot-val{font-size:22px;font-weight:700;color:#fff}
+.tot-grade{font-size:12px;color:var(--y);margin-top:2px;font-weight:600}
+
+/* Learning review co-sign */
+.lrn-review-row{background:var(--w);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:8px}
+.lrn-review-top{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:center}
+.lrn-field-val{font-size:13px;color:var(--tx);font-weight:500}
+.lrn-field-sub{font-size:11px;color:var(--mt);margin-top:1px}
+.cosign-btns{display:flex;gap:6px}
+.cosign-btn{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--bd);background:var(--w);font-family:var(--f);transition:all .15s}
+.cosign-btn.approved{background:var(--ok);border-color:var(--ok);color:#fff}
+.cosign-btn.flagged{background:var(--er);border-color:var(--er);color:#fff}
+.cosign-btn:hover{border-color:var(--y)}
+
+/* Narrative + consequence */
+.nar-field{margin-bottom:14px}
+.nar-label{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:5px}
+.nar-area{width:100%;border:1.5px solid var(--bd);border-radius:7px;padding:10px 13px;font-size:13px;color:var(--tx);resize:none;height:72px;outline:none;font-family:var(--f);line-height:1.5}
+.nar-area:focus{border-color:var(--y)}
+.perf-con-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.perf-con-item{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1.5px solid var(--bd);border-radius:7px;cursor:pointer;font-size:13px;transition:all .15s}
+.perf-con-item:hover{border-color:var(--y);background:var(--yl)}
+.perf-con-item input{width:15px;height:15px;accent-color:var(--dark);cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN HEADER ════ -->
+<div id="loginHdr">
+  <div style="background:#1A1A1A;padding:13px 28px;display:flex;align-items:center;justify-content:space-between">
+    <div class="logo" onclick="goHome()">
+      <svg width="32" height="32" viewBox="0 0 100 100" fill="none"><path d="M28 6 L72 6 L94 28 L94 72 L72 94 L28 94 L6 72 L6 28 Z" stroke="white" stroke-width="5" fill="none"/><path d="M50 18 L76 34 L76 66 L50 82 L24 66 L24 34 Z" stroke="white" stroke-width="4" fill="none"/></svg>
+      <div class="logo-text">BIG CABAL<br>MEDIA</div>
+    </div>
+    <div class="cy-pill">H1 2026 Cycle · Jan–June</div>
+  </div>
+</div>
+
+<!-- ════ APP HEADER ════ -->
+<div id="appHdr" style="display:none">
+  <div class="hdr">
+    <div class="logo" onclick="goHome()">
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="none"><path d="M28 6 L72 6 L94 28 L94 72 L72 94 L28 94 L6 72 L6 28 Z" stroke="white" stroke-width="5" fill="none"/><path d="M50 18 L76 34 L76 66 L50 82 L24 66 L24 34 Z" stroke="white" stroke-width="4" fill="none"/></svg>
+      <div class="logo-text">BIG CABAL<br>MEDIA</div>
+    </div>
+    <div class="cy-pill">H1 2026 · Jan–Jun</div>
+    <div class="av-wrap"><div class="avt" id="appAv">AD</div><span id="appName">Aderemi Oladele</span></div>
+  </div>
+</div>
+
+<!-- ════ STEPPER — own appraisal ════ -->
+<div id="stepperWrap" style="display:none">
+  <div class="stepper-bar"><div class="stepper-inner" id="stepperInner"></div></div>
+</div>
+
+<!-- ════ STEPPER — team review ════ -->
+<div id="reviewStepperWrap" style="display:none">
+  <div class="review-bar"><div class="stepper-inner" id="reviewStepperInner"></div></div>
+</div>
+
+<!-- ════ STEPPER — KPI setup ════ -->
+<div id="kpiSetupStepperWrap" style="display:none">
+  <div class="review-bar">
+    <div class="stepper-inner">
+      <div class="step active"><div class="step-dot">1</div><div class="step-lbl">KPI Setup</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ S0: LOGIN ══════════════════════ -->
+<div class="scr on" id="s0">
+  <div class="login-shell">
+    <div class="login-tag">LOGIN</div>
+    <div class="login-panel">
+      <div class="card" id="cardA">
+        <h1>Appraisal Portal</h1>
+        <p class="card-sub">Sign in with your BCM work email and we'll send you a secure login link</p>
+        <div class="fld">
+          <label>Work Email <span>*</span></label>
+          <input type="email" id="emailInp" placeholder="aderemi@bigcabal.com" oninput="clearErr()" onkeydown="if(event.key==='Enter')doSend()"/>
+          <div class="err-txt" id="errTxt">Please enter a valid BCM email address.</div>
+        </div>
+        <button class="cta-btn cta-send" onclick="doSend()">Send Login Link</button>
+        <div class="help-txt">Having trouble? Contact <a href="#">HR Support</a></div>
+      </div>
+      <div class="card" id="cardB" style="display:none">
+        <div class="email-icon-ring">
+          <svg width="22" height="18" viewBox="0 0 26 20" fill="none"><rect x="1" y="1" width="24" height="18" rx="3" stroke="#FCB900" stroke-width="1.8"/><path d="M1 4l12 8 12-8" stroke="#FCB900" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h1 style="font-size:18px">Check your email</h1>
+        <p class="card-sub" style="margin-bottom:6px">We sent a secure link to</p>
+        <p style="font-weight:700;color:var(--tx);font-size:14px;margin-bottom:16px" id="sentEmail">—</p>
+        <div style="background:#FAFAFA;border:1px solid var(--bd);border-radius:8px;padding:11px 14px;font-size:12px;color:#999;line-height:1.65;text-align:left;margin-bottom:20px">Link expires in <strong style="color:var(--tx)">15 minutes</strong>. Check spam if needed.</div>
+        <button class="cta-btn cta-sending" id="ctaB" disabled><div class="spin"></div>Sending link →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ S1: DASHBOARD ══════════════════════ -->
+<div class="scr" id="s1">
+  <div class="db-tab-bar">
+    <div class="db-tab-inner">
+      <div class="db-tab on" id="dbt-ap" onclick="dbTab('ap')">My Appraisal</div>
+      <div class="db-tab" id="dbt-tm" onclick="dbTab('tm')">My Team</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="db-h1">Good morning, <span id="dbFirst">Aderemi</span> 👋</div>
+
+    <!-- MY APPRAISAL TAB -->
+    <div id="tab-ap">
+      <div class="my-ap-card">
+        <div><div class="my-ap-t">Self-review is open</div><div class="my-ap-s">Chinwe (Head of Design) has set your KPIs.</div></div>
+        <button class="btn btn-p" onclick="goStep(1)">Open →</button>
+      </div>
+      <!-- Phase stepper — same style as employee view -->
+      <div class="phase-card">
+        <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:16px">Your appraisal phases</div>
+        <div class="phase-stepper">
+          <div class="ph-item ph-done"><div class="ph-dot">✓</div><div class="ph-lbl">KPI Setup</div></div>
+          <div class="ph-item ph-act"><div class="ph-dot">2</div><div class="ph-lbl">Self Review</div></div>
+          <div class="ph-item ph-lock"><div class="ph-dot">🔒</div><div class="ph-lbl">Mgr Review</div></div>
+          <div class="ph-item ph-lock"><div class="ph-dot">4</div><div class="ph-lbl">Discussion</div></div>
+          <div class="ph-item ph-lock"><div class="ph-dot">5</div><div class="ph-lbl">Close</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+          <span style="font-size:12px;color:var(--mt)">Step 2 of 5 — Self-review in progress</span>
+          <button class="btn btn-p btn-sm" onclick="goStep(1)">Continue self-review →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY TEAM TAB -->
+    <div id="tab-tm" style="display:none">
+      <div class="team-card">
+        <div class="team-card-hdr"><div class="team-card-t">Direct Reports</div><div class="team-card-s">4 members</div></div>
+
+        <!-- State: Review Submitted — needs manager review -->
+        <div class="team-row">
+          <div class="team-row-left">
+            <div class="mem-av" style="background:#0F6E56">ES</div>
+            <div>
+              <div class="mem-name">Esere Sobotie</div>
+              <div class="mem-role">Social Media Manager</div>
+            </div>
+          </div>
+          <div class="team-row-right">
+            <span class="sp sp-s">Review Submitted</span>
+            <span class="cta-link" onclick="goReview(1)">Review now →</span>
+          </div>
+        </div>
+
+        <!-- State: Self-Review Open — employee filling -->
+        <div class="team-row">
+          <div class="team-row-left">
+            <div class="mem-av" style="background:#7C3AED">AI</div>
+            <div>
+              <div class="mem-name">Aisha Idowu</div>
+              <div class="mem-role">Content Associate</div>
+            </div>
+          </div>
+          <div class="team-row-right">
+            <span class="sp sp-o">Self-Review Open</span>
+            <span style="font-size:12px;color:var(--mt)">Awaiting submission</span>
+          </div>
+        </div>
+
+        <!-- State: KPI Setup Pending — manager needs to set KPIs -->
+        <div class="team-row">
+          <div class="team-row-left">
+            <div class="mem-av" style="background:#C2410C">ME</div>
+            <div>
+              <div class="mem-name">Mayomikun Eze</div>
+              <div class="mem-role">Junior Designer</div>
+            </div>
+          </div>
+          <div class="team-row-right">
+            <span class="sp sp-p">KPI Setup Pending</span>
+            <span class="cta-link" onclick="openKpiSetup('ME','Mayomikun Eze','Junior Designer','#C2410C')">Set KPIs →</span>
+          </div>
+        </div>
+
+        <!-- State: KPI Setup Pending -->
+        <div class="team-row">
+          <div class="team-row-left">
+            <div class="mem-av" style="background:#1D4ED8">OA</div>
+            <div>
+              <div class="mem-name">Oluwaseun Adele</div>
+              <div class="mem-role">Brand Designer</div>
+            </div>
+          </div>
+          <div class="team-row-right">
+            <span class="sp sp-p">KPI Setup Pending</span>
+            <span class="cta-link" onclick="openKpiSetup('OA','Oluwaseun Adele','Brand Designer','#1D4ED8')">Set KPIs →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ KPI SETUP SCREEN ══════════════════════ -->
+<div class="scr" id="kpiSetup">
+  <div class="kpiSetupStepperWrap" style="background:var(--w);border-bottom:1px solid var(--bd);padding:10px 24px">
+    <div style="max-width:960px;margin:0 auto;font-size:12px;color:var(--mt)">Setting KPIs for <strong id="kpiSetupName" style="color:var(--tx)">—</strong></div>
+  </div>
+  <div class="wrap">
+    <div class="fh">
+      <h2>KPI Setup</h2>
+      <p id="kpiSetupSub">Setting KPIs for —. Weights must total exactly 100% before you can submit.</p>
+    </div>
+    <div style="font-size:12px;font-weight:600;color:var(--tx);margin-bottom:6px">Departmental objective</div>
+    <input class="kinp" style="width:100%;margin-bottom:16px" placeholder="e.g. Grow BCM's digital design output and team quality" id="deptObj"/>
+    <div style="font-size:12px;font-weight:600;color:var(--tx);margin-bottom:8px">KPIs</div>
+    <div class="obj-card" style="margin-bottom:12px">
+      <div class="kpi-setup-hdr"><div class="kh">KPI title</div><div class="kh" style="text-align:center">Weight (%)</div><div class="kh" style="text-align:center">Target</div><div></div></div>
+      <div id="kpiSetupList">
+        <div class="kpi-setup-row"><input class="kinp" placeholder="KPI title"/><input class="w-inp" type="number" value="35" oninput="updW()"/><input class="t-inp" placeholder="Target"/><button class="rm-btn" onclick="rmKpi(this)">×</button></div>
+        <div class="kpi-setup-row"><input class="kinp" placeholder="KPI title"/><input class="w-inp" type="number" value="35" oninput="updW()"/><input class="t-inp" placeholder="Target"/><button class="rm-btn" onclick="rmKpi(this)">×</button></div>
+        <div class="kpi-setup-row" style="border-bottom:none"><input class="kinp" placeholder="KPI title"/><input class="w-inp" type="number" value="30" oninput="updW()"/><input class="t-inp" placeholder="Target"/><button class="rm-btn" onclick="rmKpi(this)">×</button></div>
+      </div>
+    </div>
+    <button class="add-kpi-btn" onclick="addKpiRow()">+ Add another KPI</button>
+
+    <!-- Weight tracker — prominent, always visible -->
+    <div id="wtBar" style="background:var(--w);border:1.5px solid var(--bd);border-radius:10px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="wt-txt wt-ok" id="wtTxt" style="font-size:15px">100 / 100</div>
+          <div id="wtIcon" style="font-size:18px;font-weight:700">✓</div>
+        </div>
+        <!-- Visual progress bar for weight -->
+        <div style="background:#F0F0EE;border-radius:20px;height:8px;overflow:hidden">
+          <div id="wtProgressBar" style="background:var(--ok);height:8px;border-radius:20px;width:100%;transition:width .3s,background .3s"></div>
+        </div>
+        <div class="wt-hint" id="wtHint" style="margin-top:6px">All weights accounted for. Ready to submit.</div>
+      </div>
+    </div>
+
+    <div class="ff">
+      <button class="btn btn-s" onclick="goHome()">← Cancel</button>
+      <div class="foot-btns"><button class="btn btn-s">Save draft</button><button class="btn btn-p" id="submitKpiBtn" onclick="submitKpiSetup()">Submit KPI Setup — Notify employee</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI Setup submitted confirmation -->
+<div class="scr" id="kpiSetupDone">
+  <div class="confirm-page">
+    <div class="confirm-card">
+      <div class="check-ring">✓</div>
+      <h2>KPI setup submitted</h2>
+      <p id="kpiDoneMsg">The employee has been notified. Their self-review is now unlocked.</p>
+      <div class="conf-detail">
+        <div class="cd"><span class="cl">Employee</span><span class="cv" id="kpiDoneName">—</span></div>
+        <div class="cd"><span class="cl">Cycle</span><span class="cv">H1 2026 Appraisal</span></div>
+        <div class="cd"><span class="cl">Next step</span><span class="cv">Employee self-review</span></div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="goHome()">← Back to dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ S2–S6: OWN APPRAISAL ══════════════════════ -->
+
+<!-- S2: Doc Guide -->
+<div class="scr" id="s2">
+  <div class="wrap">
+    <div class="dg-badge">Document Guide</div>
+    <p class="dg-intro">This appraisal document is designed to increase the fairness in our appraisal process.</p>
+    <p class="dg-intro">It is expected that every team lead sets KPIs for their team members at the beginning of every appraisal cycle which forms the basis for the work done during the period.</p>
+    <hr class="hr"/>
+    <div class="dg-sec">
+      <div class="dg-sec-hdr"><div class="dg-icon">📊</div><div class="dg-sec-title">Section 1 — KPI Review</div></div>
+      <p class="dg-sec-body">This contains the KPIs for each team member. KPIs per objective should be between 2–4.</p>
+      <div class="dg-def"><div class="dg-def-t">Functional Objectives</div><div class="dg-def-b">This is related to your departmental objectives.</div></div>
+      <div class="dg-def"><div class="dg-def-t">Key Performance Indicators (KPIs)</div><div class="dg-def-b">A quantifiable measure of performance over a period of time.</div></div>
+      <div class="dg-def"><div class="dg-def-t">Weights</div><div class="dg-def-b">Assigns the level of importance of each KPI. Total must be 100%.</div></div>
+    </div>
+    <div class="dg-sec">
+      <div class="dg-sec-hdr"><div class="dg-icon">😊</div><div class="dg-sec-title">Section 2 — Values &amp; Behaviours</div></div>
+      <p class="dg-sec-body">This section measures critical aspects of BCM's culture and values. Six fixed behaviours are rated by you and your manager.</p>
+      <div class="dg-grid">
+        <div class="dg-li">Punching above their weight</div><div class="dg-li">Treat others well</div>
+        <div class="dg-li">Solving the hard problems</div><div class="dg-li">Ability to work in a team</div>
+        <div class="dg-li">Delivering high quality work consistently</div><div class="dg-li">Never stop learning</div>
+      </div>
+    </div>
+    <div class="ff"><div class="step-info">Step 2 of 7</div><button class="btn btn-p" onclick="goStep(2)">Key Performance Indicator →</button></div>
+  </div>
+</div>
+
+<!-- S3: KPI (own) -->
+<div class="scr" id="s3">
+  <div class="wrap">
+    <div class="fh"><h2>Key Performance Indicator</h2><p>Enter your actual result for each KPI. Achievement %, weighted score and grade update automatically as you type.</p></div>
+    <div class="acc">
+      <div class="acc-hdr" onclick="toggleAcc()">
+        <div><div class="acc-title">How your KPI score is calculated</div><div class="acc-sub">Tap to collapse</div></div>
+        <div class="acc-arrow open" id="accArrow">▲</div>
+      </div>
+      <div class="acc-body" id="accBody">
+        <div class="calc-formula">
+          <div class="calc-box"><div class="calc-box-lbl">Your Actual</div><div class="calc-box-val">e.g 4,200</div><div class="calc-box-sub">What you achieved</div></div>
+          <div class="calc-op">÷</div>
+          <div class="calc-box"><div class="calc-box-lbl">Your Target</div><div class="calc-box-val">e.g 5,000</div><div class="calc-box-sub">What you aimed for</div></div>
+          <div class="calc-op">×</div>
+          <div class="calc-box"><div class="calc-box-lbl">KPI Weight</div><div class="calc-box-val">25%</div><div class="calc-box-sub">KPI's share of your score</div></div>
+        </div>
+        <table class="calc-tbl">
+          <thead><tr><th>What the system does</th><th>Formula</th><th style="text-align:right">Example result</th></tr></thead>
+          <tbody>
+            <tr><td>Step 1. Achievement %</td><td><span class="fpill">Actual ÷ Target × 100</span></td><td class="calc-ex">4,200 ÷ 5,000 × 100 = 84%</td></tr>
+            <tr><td>Step 2. Weighted result</td><td><span class="fpill">Achievement % × KPI weight</span></td><td class="calc-ex">84% × 25% = 21% of your KPI</td></tr>
+            <tr><td>Step 3. KPI Total</td><td><span class="fpill">Sum of all weighted results</span></td><td class="calc-ex">All KPIs added together (max 100%)</td></tr>
+            <tr><td>Final combined score</td><td><span class="fpill">KPI Total + Value Total ÷ 2</span></td><td class="calc-ex">Average of KPI and V&amp;B sections</td></tr>
+          </tbody>
+        </table>
+        <div class="grade-lbl">Grade thresholds</div>
+        <div class="grade-grid">
+          <div class="g-box g-box-A"><div class="g-grade">A</div><div class="g-name">Exceeds Expectation</div><div class="g-rng">&gt; 90%</div></div>
+          <div class="g-box g-box-B"><div class="g-grade">B</div><div class="g-name">Meets Expectation</div><div class="g-rng">80%–89%</div></div>
+          <div class="g-box g-box-C"><div class="g-grade">C</div><div class="g-name">Partially Meets</div><div class="g-rng">60%–79%</div></div>
+          <div class="g-box g-box-D"><div class="g-grade">D</div><div class="g-name">Below Expectation</div><div class="g-rng">0%–59%</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj-card">
+      <div class="obj-hdr"><span class="obj-label">Objective 1</span><span class="obj-title">Lead and grow BCM's design function</span></div>
+      <div class="kpi-hdr"><div class="kh">KPI</div><div class="kh" style="text-align:center">Weight</div><div class="kh" style="text-align:center">Target</div><div class="kh" style="text-align:center">Actual</div><div class="kh" style="text-align:center">Achieved</div><div class="kh" style="text-align:center">Grade</div></div>
+      <div class="kpi-row"><div class="kn">Design deliverables shipped</div><div class="kw">35%</div><div class="kt">48</div><div class="ki"><input type="number" id="mk0" placeholder="—" oninput="mkCalc(0,48,35)"/></div><div class="kpct" id="mkp0">—</div><div style="text-align:center"><span class="gtag gN" id="mkg0">—</span></div></div>
+      <div class="kpi-cmt"><label>Comment (optional)</label><textarea placeholder="Add context…"></textarea></div>
+      <div class="kpi-row last"><div class="kn">Team utilisation rate</div><div class="kw">35%</div><div class="kt">80%</div><div class="ki"><input type="number" id="mk1" placeholder="—" oninput="mkCalc(1,80,35)"/></div><div class="kpct" id="mkp1">—</div><div style="text-align:center"><span class="gtag gN" id="mkg1">—</span></div></div>
+      <div class="kpi-cmt"><label>Comment (optional)</label><textarea placeholder="Add context…"></textarea></div>
+    </div>
+    <div class="obj-card">
+      <div class="obj-hdr"><span class="obj-label">Objective 2</span><span class="obj-title">Brand consistency and quality assurance</span></div>
+      <div class="kpi-hdr"><div class="kh">KPI</div><div class="kh" style="text-align:center">Weight</div><div class="kh" style="text-align:center">Target</div><div class="kh" style="text-align:center">Actual</div><div class="kh" style="text-align:center">Achieved</div><div class="kh" style="text-align:center">Grade</div></div>
+      <div class="kpi-row last"><div class="kn">Brand review sessions held</div><div class="kw">30%</div><div class="kt">6</div><div class="ki"><input type="number" id="mk2" placeholder="—" oninput="mkCalc(2,6,30)"/></div><div class="kpct" id="mkp2">—</div><div style="text-align:center"><span class="gtag gN" id="mkg2">—</span></div></div>
+      <div class="kpi-cmt"><label>Comment (optional)</label><textarea placeholder="Add context…"></textarea></div>
+    </div>
+    <div class="extra-box">
+      <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:7px">Extra Projects (optional)</div>
+      <div class="extra-note">These are additional projects completed outside your defined KPIs. They are recorded for context and do not affect your score.</div>
+      <div class="extra-inp"><input id="epInp" placeholder="Describe an extra project…"/><button onclick="addExtra()">+ Add</button></div>
+      <div id="epList" style="margin-top:8px"></div>
+    </div>
+    <div class="ff">
+      <div class="foot-scores"><div class="fscore"><div class="fsv" id="mkpiTotal">—</div><div class="fsl">KPI score</div></div><div class="fscore"><div class="fsv" id="mkpiGrade">—</div><div class="fsl">Grade</div></div></div>
+      <div class="foot-btns"><button class="btn btn-s">Save draft</button><button class="btn btn-p" onclick="goStep(3)">Values &amp; Behaviour →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: V&B (own) -->
+<div class="scr" id="s4">
+  <div class="wrap">
+    <div class="fh"><h2>Values &amp; Behaviour</h2><p>Rate yourself on each of BCM's six core behaviours.</p></div>
+    <div id="mvbList"></div>
+    <div class="ff">
+      <div class="foot-scores"><div class="fscore"><div class="fsv" id="mvbTotal">—</div><div class="fsl">V&amp;B score</div></div></div>
+      <div class="foot-btns"><button class="btn btn-s" onclick="goStep(2)">← Back</button><button class="btn btn-p" onclick="goStep(4)">Learning &amp; Development →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: Learning (own) -->
+<div class="scr" id="s5">
+  <div class="wrap">
+    <div class="fh"><h2>Learning &amp; Development</h2><p>Log any courses, training or development activities from this cycle. Your manager will co-sign these.</p></div>
+    <div class="lrn-hdr"><div>Course / Activity</div><div>Platform / Provider</div><div>Business Application</div><div></div></div>
+    <div id="mlrnList"></div>
+    <button class="add-btn" onclick="addMgrLrn()">+ Add learning activity</button>
+    <div class="ff"><div class="step-info">Step 5 of 7</div><div class="foot-btns"><button class="btn btn-s" onclick="goStep(3)">← Back</button><button class="btn btn-p" onclick="goStep(6)">Appraisal Summary →</button></div></div>
+  </div>
+</div>
+
+<!-- S6: Summary (own) -->
+<div class="scr" id="s6">
+  <div class="wrap">
+    <div class="fh"><h2>Appraisal Summary</h2><p>Review your self-scores before submitting. You cannot make changes after submission.</p></div>
+    <div class="notice">📋 Your scores are shown below. Your <strong>final grade</strong> will only be calculated after your manager completes their review and HR marks the discussion as held.</div>
+    <div class="summ-tbl"><table>
+      <thead><tr><th>Section</th><th style="text-align:center">Your score</th><th style="text-align:center">Manager score</th></tr></thead>
+      <tbody>
+        <tr><td>Values &amp; Behaviours</td><td style="text-align:center;font-weight:600" id="msumVB">—</td><td style="text-align:center;color:var(--mt)">Pending</td></tr>
+        <tr><td>KPIs</td><td style="text-align:center;font-weight:600" id="msumKPI">—</td><td style="text-align:center;color:var(--mt)">Pending</td></tr>
+        <tr><td style="font-weight:600">Average score</td><td style="text-align:center;font-weight:700" id="msumAvg">—</td><td style="text-align:center;color:var(--mt)">Pending</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pending-grade">🔒 <span><strong>Final grade</strong> — available after manager review and discussion phase are complete</span></div>
+    <div class="ff" style="margin-top:18px">
+      <div class="step-info">Step 7 of 7</div>
+      <div class="foot-btns"><button class="btn btn-s" onclick="goStep(4)">← Back</button><button class="btn btn-s">Save draft</button><button class="btn btn-ok" onclick="submitOwnAppraisal()">Submit self-review</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- S7: Own submitted -->
+<div class="scr" id="s7">
+  <div class="confirm-page">
+    <div class="confirm-card">
+      <div class="check-ring">✓</div>
+      <h2>Self-review submitted</h2>
+      <p>Chinwe (Head of Design) has been notified and will complete their review shortly.</p>
+      <div class="conf-detail">
+        <div class="cd"><span class="cl">Submitted by</span><span class="cv" id="confName">Aderemi Oladele</span></div>
+        <div class="cd"><span class="cl">Cycle</span><span class="cv">H1 2026 Appraisal</span></div>
+        <div class="cd"><span class="cl">KPI score (self)</span><span class="cv" id="confKPI">—</span></div>
+        <div class="cd"><span class="cl">V&amp;B score (self)</span><span class="cv" id="confVB">—</span></div>
+        <div class="cd"><span class="cl">Final grade</span><span class="cv" style="color:var(--mt);font-weight:500">Pending manager review</span></div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="goHome()">← Back to dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ REVIEW SCREENS ══════════════════════ -->
+
+<!-- R1: KPI REVIEW -->
+<div class="scr" id="r1">
+  <div class="wrap">
+    <div class="review-header">
+      <div class="rev-emp"><div class="rev-av" style="background:#0F6E56">ES</div><div><div class="rev-name">Esere Sobotie</div><div class="rev-role">Social Media Manager · H1 2026 Self-Review</div></div></div>
+      <div class="rev-scores"><div class="rev-score"><div class="rev-score-v" id="revKpiScore">—</div><div class="rev-score-l">Mgr KPI score</div></div><div class="rev-score"><div class="rev-score-v" id="revKpiGrade">—</div><div class="rev-score-l">Grade</div></div></div>
+    </div>
+    <div class="fh"><h2>KPI Review</h2><p>Esere's self-review is on the left (read-only). Enter your scores on the right.</p></div>
+
+    <div class="sbs-wrap">
+      <div class="sbs-cols"><div class="sbs-col-hdr emp"><span class="sbs-dot emp"></span>Esere's self-review (read-only)</div><div class="sbs-col-hdr mgr"><span class="sbs-dot mgr"></span>Your manager score</div></div>
+      <div style="background:var(--dark);padding:10px 18px;display:flex;align-items:center;gap:10px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.4)">Objective 1</span><span style="font-size:13px;font-weight:600;color:#fff">Grow BCM's social media presence and engagement</span></div>
+      <div class="sbs-kpi-section">
+        <div class="sbs-kpi-name-bar">Net new Instagram followers <span class="sbs-kpi-wt">Weight: 30%</span></div>
+        <div class="sbs-kpi-pair">
+          <div class="sbs-kpi-cell emp"><div class="sbs-score-big">2,100</div><div class="sbs-score-sub">of 2,500 target</div><div class="sbs-achieved v">Achievement: 84% · <span class="gtag gB" style="display:inline-flex">B</span></div><div class="sbs-comment-ro">"Strong Q1 growth but Q2 was affected by the rebrand pause."</div></div>
+          <div class="sbs-kpi-cell mgr"><div style="font-size:11px;color:var(--mt);margin-bottom:8px;font-weight:600">Enter your actual</div><div class="sbs-inp"><input type="number" id="r0" placeholder="—" oninput="revCalc(0,2500,30)"/></div><div class="sbs-achieved" id="rp0" style="margin-top:6px">Enter actual to calculate</div><span class="gtag gN" id="rg0" style="margin-top:4px;display:inline-flex">—</span><div class="sbs-cmt"><textarea placeholder="Your comment…"></textarea></div></div>
+        </div>
+      </div>
+      <div class="sbs-kpi-section">
+        <div class="sbs-kpi-name-bar">Average post engagement rate <span class="sbs-kpi-wt">Weight: 25%</span></div>
+        <div class="sbs-kpi-pair">
+          <div class="sbs-kpi-cell emp"><div class="sbs-score-big">5.1%</div><div class="sbs-score-sub">of 4.5% target</div><div class="sbs-achieved v">Achievement: 100% · <span class="gtag gA" style="display:inline-flex">A</span></div><div class="sbs-comment-ro">"Engagement consistently above target across all platforms."</div></div>
+          <div class="sbs-kpi-cell mgr"><div style="font-size:11px;color:var(--mt);margin-bottom:8px;font-weight:600">Enter your actual</div><div class="sbs-inp"><input type="number" id="r1" step="0.1" placeholder="—" oninput="revCalc(1,4.5,25)"/></div><div class="sbs-achieved" id="rp1" style="margin-top:6px">Enter actual to calculate</div><span class="gtag gN" id="rg1" style="margin-top:4px;display:inline-flex">—</span><div class="sbs-cmt"><textarea placeholder="Your comment…"></textarea></div></div>
+        </div>
+      </div>
+      <div class="sbs-kpi-section">
+        <div class="sbs-kpi-name-bar">Content calendar adherence <span class="sbs-kpi-wt">Weight: 20%</span></div>
+        <div class="sbs-kpi-pair">
+          <div class="sbs-kpi-cell emp"><div class="sbs-score-big">88%</div><div class="sbs-score-sub">of 90% target</div><div class="sbs-achieved v">Achievement: 98% · <span class="gtag gA" style="display:inline-flex">A</span></div><div class="sbs-comment-ro">"Missed 2 posts due to public holidays. Otherwise on track."</div></div>
+          <div class="sbs-kpi-cell mgr"><div style="font-size:11px;color:var(--mt);margin-bottom:8px;font-weight:600">Enter your actual</div><div class="sbs-inp"><input type="number" id="r2" placeholder="—" oninput="revCalc(2,90,20)"/></div><div class="sbs-achieved" id="rp2" style="margin-top:6px">Enter actual to calculate</div><span class="gtag gN" id="rg2" style="margin-top:4px;display:inline-flex">—</span><div class="sbs-cmt"><textarea placeholder="Your comment…"></textarea></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sbs-wrap">
+      <div style="background:var(--dark);padding:10px 18px;display:flex;align-items:center;gap:10px"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:rgba(255,255,255,.4)">Objective 2</span><span style="font-size:13px;font-weight:600;color:#fff">Contribute to content strategy and brand consistency</span></div>
+      <div class="sbs-kpi-section">
+        <div class="sbs-kpi-name-bar">Monthly content reports submitted <span class="sbs-kpi-wt">Weight: 25%</span></div>
+        <div class="sbs-kpi-pair">
+          <div class="sbs-kpi-cell emp"><div class="sbs-score-big">6</div><div class="sbs-score-sub">of 6 target</div><div class="sbs-achieved v">Achievement: 100% · <span class="gtag gA" style="display:inline-flex">A</span></div><div class="sbs-comment-ro">"All reports submitted on time every month."</div></div>
+          <div class="sbs-kpi-cell mgr"><div style="font-size:11px;color:var(--mt);margin-bottom:8px;font-weight:600">Enter your actual</div><div class="sbs-inp"><input type="number" id="r3" placeholder="—" oninput="revCalc(3,6,25)"/></div><div class="sbs-achieved" id="rp3" style="margin-top:6px">Enter actual to calculate</div><span class="gtag gN" id="rg3" style="margin-top:4px;display:inline-flex">—</span><div class="sbs-cmt"><textarea placeholder="Your comment…"></textarea></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:8px">Extra Projects (logged by Esere)</div>
+      <div style="font-size:12px;color:var(--mt);background:#FAFAF8;border-radius:6px;padding:9px 12px;margin-bottom:6px">· Led the redesign of BCM's Instagram highlight covers for the new brand identity.</div>
+      <div style="font-size:12px;color:var(--mt);background:#FAFAF8;border-radius:6px;padding:9px 12px">· Coordinated social media coverage for the Techpoint Africa event partnership.</div>
+    </div>
+
+    <div class="tot-bar">
+      <div class="tot-col"><div class="tot-lbl">Esere's self-score</div><div class="tot-val">94%</div><div class="tot-grade">A — Exceeds Expectation</div></div>
+      <div class="tot-col"><div class="tot-lbl">Your manager score</div><div class="tot-val" id="revKpiTot">—</div><div class="tot-grade" id="revKpiTotGr" style="color:rgba(255,255,255,.4)">Enter scores to calculate</div></div>
+    </div>
+
+    <div class="ff">
+      <div class="step-info">Step 1 of 3 — Reviewing Esere Sobotie</div>
+      <div class="foot-btns"><button class="btn btn-s" onclick="goHome()">← Dashboard</button><button class="btn btn-s">Save draft</button><button class="btn btn-p" onclick="goReview(2)">Values &amp; Behaviour →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- R2: V&B REVIEW (side by side) -->
+<div class="scr" id="r2">
+  <div class="wrap">
+    <div class="review-header">
+      <div class="rev-emp"><div class="rev-av" style="background:#0F6E56">ES</div><div><div class="rev-name">Esere Sobotie</div><div class="rev-role">Social Media Manager · Values &amp; Behaviour</div></div></div>
+      <div class="rev-scores"><div class="rev-score"><div class="rev-score-v" id="revVbScore">—</div><div class="rev-score-l">Mgr V&amp;B score</div></div></div>
+    </div>
+    <div class="fh"><h2>Values &amp; Behaviour</h2><p>Esere's self-rating is on the left. Add your own rating on the right for each behaviour.</p></div>
+    <div class="sbs-wrap">
+      <div class="sbs-cols"><div class="sbs-col-hdr emp"><span class="sbs-dot emp"></span>Esere's self-ratings (read-only)</div><div class="sbs-col-hdr mgr"><span class="sbs-dot mgr"></span>Your manager rating</div></div>
+      <div id="revVbList"></div>
+    </div>
+    <div class="ff">
+      <div class="step-info">Step 2 of 3 — Reviewing Esere Sobotie</div>
+      <div class="foot-btns"><button class="btn btn-s" onclick="goReview(1)">← Back</button><button class="btn btn-s">Save draft</button><button class="btn btn-p" onclick="goReview(3)">Learning &amp; Development →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- R3: LEARNING + NARRATIVE + SUBMIT -->
+<div class="scr" id="r3">
+  <div class="wrap">
+    <div class="review-header">
+      <div class="rev-emp"><div class="rev-av" style="background:#0F6E56">ES</div><div><div class="rev-name">Esere Sobotie</div><div class="rev-role">Social Media Manager · Learning &amp; Narrative</div></div></div>
+    </div>
+
+    <div class="fh"><h2>Learning &amp; Development</h2><p>Review the activities Esere logged. Approve or flag each entry.</p></div>
+    <div id="revLrnList"></div>
+
+    <div style="margin-top:24px" class="fh"><h2>Narrative Feedback</h2><p>This feedback will be shared with Esere after the discussion phase.</p></div>
+    <div style="background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:14px">
+      <div class="nar-field"><div class="nar-label">Habits and actions to continue doing</div><textarea class="nar-area" placeholder="What should Esere keep doing?"></textarea></div>
+      <div class="nar-field"><div class="nar-label">Habits and actions to consider stopping or changing</div><textarea class="nar-area" placeholder="What should Esere reconsider?"></textarea></div>
+      <div class="nar-field"><div class="nar-label">Professional development recommendations</div><textarea class="nar-area" placeholder="Trainings, coaching, rotation opportunities…"></textarea></div>
+      <div class="nar-field"><div class="nar-label">Unique contribution to business growth</div><textarea class="nar-area" placeholder="How does Esere contribute uniquely?"></textarea></div>
+      <div class="nar-field" style="margin-bottom:0"><div class="nar-label">Career trajectory recommendation</div><textarea class="nar-area" placeholder="Potential raise, role change, or career path…"></textarea></div>
+    </div>
+
+    <div style="background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:5px">Performance Consequence Recommendation</div>
+      <div style="font-size:13px;color:var(--mt);margin-bottom:14px">Select all that apply. Visible to HR Admin only.</div>
+      <div class="perf-con-grid">
+        <label class="perf-con-item"><input type="checkbox"> Outstanding performance</label>
+        <label class="perf-con-item"><input type="checkbox"> Very good performance</label>
+        <label class="perf-con-item"><input type="checkbox"> Good performance</label>
+        <label class="perf-con-item"><input type="checkbox"> Average performance</label>
+        <label class="perf-con-item"><input type="checkbox"> Performance Warning recommended</label>
+        <label class="perf-con-item"><input type="checkbox"> Values Warning recommended</label>
+        <label class="perf-con-item" style="grid-column:1/-1"><input type="checkbox"> Inadequacy between the role and the skills</label>
+      </div>
+    </div>
+
+    <div class="ff">
+      <div class="step-info">Step 3 of 3 — Reviewing Esere Sobotie</div>
+      <div class="foot-btns"><button class="btn btn-s" onclick="goReview(2)">← Back</button><button class="btn btn-s">Save draft</button><button class="btn btn-ok" onclick="submitReview()">Submit Manager Review</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- R4: REVIEW SUBMITTED -->
+<div class="scr" id="r4">
+  <div class="confirm-page">
+    <div class="confirm-card">
+      <div class="check-ring">✓</div>
+      <h2>Manager review submitted</h2>
+      <p>HR has been notified. Esere's final results will be shared after the discussion phase is marked as held.</p>
+      <div class="conf-detail">
+        <div class="cd"><span class="cl">Reviewed</span><span class="cv">Esere Sobotie</span></div>
+        <div class="cd"><span class="cl">Cycle</span><span class="cv">H1 2026 Appraisal</span></div>
+        <div class="cd"><span class="cl">Employee KPI (self)</span><span class="cv">94%</span></div>
+        <div class="cd"><span class="cl">Your KPI score</span><span class="cv" id="revConfKpi">—</span></div>
+        <div class="cd"><span class="cl">Your V&amp;B score</span><span class="cv" id="revConfVb">—</span></div>
+        <div class="cd"><span class="cl">Next step</span><span class="cv">HR schedules discussion</span></div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="goHome()">← Back to dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const st = {mkpi:[0,0,0], mvb:{}, revKpi:[0,0,0,0], revVb:{}, name:'Aderemi Oladele', first:'Aderemi'};
+
+// ── OWN APPRAISAL STEPS ──
+const steps = [
+  {label:'KPI Setup',screen:null},
+  {label:'Document Guide',screen:'s2'},
+  {label:'Key Performance Indicator',screen:'s3'},
+  {label:'Values & Behaviour',screen:'s4'},
+  {label:'Learning & Development',screen:'s5'},
+  {label:'Manager Review',screen:null,locked:true},
+  {label:'Appraisal Summary',screen:'s6'},
+];
+
+// ── REVIEW STEPS (3 only) ──
+const reviewSteps = [
+  {label:'KPI Review',screen:'r1'},
+  {label:'Values & Behaviour',screen:'r2'},
+  {label:'Learning & Submit',screen:'r3'},
+];
+
+function hideAll() {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById('stepperWrap').style.display = 'none';
+  document.getElementById('reviewStepperWrap').style.display = 'none';
+}
+
+// ── LOGO / HOME ──
+function goHome() {
+  hideAll();
+  document.getElementById('s1').classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function buildStepper(activeIdx) {
+  const c = document.getElementById('stepperInner'); c.innerHTML = '';
+  steps.forEach((s, i) => {
+    const div = document.createElement('div');
+    let cls = 'step';
+    if (i < activeIdx) cls += ' done';
+    else if (i === activeIdx) cls += ' active';
+    else if (s.locked) cls += ' locked';
+    div.className = cls;
+    const dot = i < activeIdx ? '✓' : s.locked ? '🔒' : (i+1).toString();
+    div.innerHTML = `<div class="step-dot">${dot}</div><div class="step-lbl">${s.label}</div>`;
+    if (!s.locked && s.screen && i !== activeIdx) div.addEventListener('click', () => goStep(i));
+    c.appendChild(div);
+  });
+}
+
+function buildReviewStepper(activeIdx) {
+  const c = document.getElementById('reviewStepperInner'); c.innerHTML = '';
+  reviewSteps.forEach((s, i) => {
+    const div = document.createElement('div');
+    let cls = 'step';
+    if (i < activeIdx) cls += ' done';
+    else if (i === activeIdx) cls += ' active';
+    div.className = cls;
+    const dot = i < activeIdx ? '✓' : (i+1).toString();
+    div.innerHTML = `<div class="step-dot">${dot}</div><div class="step-lbl">${s.label}</div>`;
+    if (i < activeIdx) div.addEventListener('click', () => goReview(i+1));
+    c.appendChild(div);
+  });
+}
+
+function goStep(idx) {
+  hideAll();
+  if (idx === -1) { goHome(); return; }
+  const s = steps[idx];
+  if (s.locked) return;
+  const scr = s.screen || 's1';
+  document.getElementById(scr).classList.add('on');
+  document.getElementById('stepperWrap').style.display = 'block';
+  buildStepper(idx);
+  if (scr === 's6') updMgrSummary();
+  window.scrollTo(0, 0);
+}
+
+function goReview(step) {
+  hideAll();
+  const scr = 'r' + step;
+  document.getElementById(scr).classList.add('on');
+  if (step <= 3) {
+    document.getElementById('reviewStepperWrap').style.display = 'block';
+    buildReviewStepper(step - 1);
+  }
+  window.scrollTo(0, 0);
+}
+
+// ── DASHBOARD TABS ──
+function dbTab(tab) {
+  document.getElementById('tab-ap').style.display = tab === 'ap' ? 'block' : 'none';
+  document.getElementById('tab-tm').style.display = tab === 'tm' ? 'block' : 'none';
+  document.getElementById('dbt-ap').className = 'db-tab' + (tab === 'ap' ? ' on' : '');
+  document.getElementById('dbt-tm').className = 'db-tab' + (tab === 'tm' ? ' on' : '');
+}
+
+// ── LOGIN ──
+function clearErr() { document.getElementById('errTxt').classList.remove('on'); document.getElementById('emailInp').classList.remove('err'); }
+function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+function doSend() {
+  const inp = document.getElementById('emailInp'), v = inp.value.trim();
+  if (!v || !v.includes('@') || !v.includes('.')) { document.getElementById('errTxt').classList.add('on'); inp.classList.add('err'); return; }
+  const parts = v.split('@')[0].split('.');
+  const first = cap(parts[0] || 'User'), last = cap(parts[1] || '');
+  const full = first + (last ? ' ' + last : '');
+  const init = (first[0] || '') + (last[0] || first[1] || '');
+  st.name = full; st.first = first;
+  document.getElementById('dbFirst').textContent = first;
+  document.getElementById('appName').textContent = full;
+  document.getElementById('appAv').textContent = init;
+  document.getElementById('confName').textContent = full;
+  document.getElementById('sentEmail').textContent = v;
+  document.getElementById('cardA').style.display = 'none';
+  document.getElementById('cardB').style.display = 'block';
+  setTimeout(() => {
+    const btn = document.getElementById('ctaB');
+    btn.disabled = false; btn.className = 'cta-btn cta-open'; btn.innerHTML = 'Open Email App';
+    btn.onclick = () => {
+      document.getElementById('s0').classList.remove('on');
+      document.getElementById('loginHdr').style.display = 'none';
+      document.getElementById('appHdr').style.display = 'block';
+      document.getElementById('s1').classList.add('on');
+      window.scrollTo(0, 0);
+    };
+  }, 1400);
+}
+
+// ── KPI SETUP ──
+let currentSetupName = '';
+function openKpiSetup(init, name, role, color) {
+  currentSetupName = name;
+  document.getElementById('kpiSetupName').textContent = name;
+  document.getElementById('kpiSetupSub').textContent = `Setting KPIs for ${name} (${role}). Weights must total exactly 100%.`;
+  document.getElementById('kpiDoneName').textContent = name;
+  hideAll();
+  document.getElementById('kpiSetup').classList.add('on');
+  updW();
+  window.scrollTo(0, 0);
+}
+function submitKpiSetup() {
+  hideAll();
+  document.getElementById('kpiSetupDone').classList.add('on');
+  window.scrollTo(0, 0);
+}
+function updW() {
+  const inps = [...document.querySelectorAll('#kpiSetupList .w-inp')];
+  // Clamp each individual input to max 100
+  inps.forEach(inp => { if (parseFloat(inp.value) > 100) inp.value = 100; });
+  const tot = inps.reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
+  const t = document.getElementById('wtTxt'), h = document.getElementById('wtHint');
+  const ic = document.getElementById('wtIcon'), sb = document.getElementById('submitKpiBtn');
+  const bar = document.getElementById('wtProgressBar');
+  const pct = Math.min(100, tot);
+  bar.style.width = pct + '%';
+  if (tot === 100) {
+    t.className='wt-txt wt-ok'; t.textContent='100 / 100';
+    h.textContent='All weights accounted for. Ready to submit.';
+    ic.textContent='✓'; ic.style.color='var(--ok)';
+    bar.style.background='var(--ok)';
+    sb.disabled=false; sb.style.opacity='1';
+  } else if (tot < 100) {
+    t.className='wt-txt wt-warn'; t.textContent=`${tot} / 100`;
+    h.textContent=`${100-tot} remaining — weights must total exactly 100%.`;
+    ic.textContent=`${100-tot} left`; ic.style.color='#D97706';
+    bar.style.background='var(--y)';
+    sb.disabled=true; sb.style.opacity='.5';
+  } else {
+    t.className='wt-txt wt-err'; t.textContent=`${tot} / 100`;
+    h.textContent=`Over by ${tot-100}. Reduce weights to continue.`;
+    ic.textContent='✕'; ic.style.color='var(--er)';
+    bar.style.background='var(--er)';
+    sb.disabled=true; sb.style.opacity='.5';
+  }
+}
+function addKpiRow() {
+  const li = document.getElementById('kpiSetupList');
+  const r = document.createElement('div'); r.className='kpi-setup-row';
+  r.innerHTML=`<input class="kinp" placeholder="KPI title"/><input class="w-inp" type="number" placeholder="0" oninput="updW()"/><input class="t-inp" placeholder="Target"/><button class="rm-btn" onclick="rmKpi(this)">×</button>`;
+  li.appendChild(r); updW();
+}
+function rmKpi(btn) { btn.closest('.kpi-setup-row').remove(); updW(); }
+
+// ── KPI CALC ACCORDION ──
+let accOpen = true;
+function toggleAcc() {
+  accOpen = !accOpen;
+  document.getElementById('accBody').style.display = accOpen ? 'block' : 'none';
+  const arr = document.getElementById('accArrow'); arr.textContent = accOpen ? '▲' : '▼'; arr.classList.toggle('open', accOpen);
+}
+
+// ── OWN KPI ──
+function mkCalc(i, tgt, wt) {
+  const v = parseFloat(document.getElementById('mk'+i).value);
+  const pp = document.getElementById('mkp'+i), gp = document.getElementById('mkg'+i);
+  if (isNaN(v)) { pp.textContent='—'; pp.className='kpct'; gp.textContent='—'; gp.className='gtag gN'; st.mkpi[i]=0; updMkpiTotal(); return; }
+  const p = Math.min(100, (v/tgt)*100); st.mkpi[i] = p*(wt/100);
+  pp.textContent = Math.round(p)+'%'; pp.className='kpct v';
+  const g = p>90?'A':p>=80?'B':p>=60?'C':'D'; gp.textContent=g; gp.className='gtag g'+g; updMkpiTotal();
+}
+function updMkpiTotal() {
+  const t = Math.round(st.mkpi.reduce((a,b)=>a+b,0));
+  document.getElementById('mkpiTotal').textContent = t>0?t+'%':'—';
+  document.getElementById('mkpiGrade').textContent = t>0?(t>90?'A':t>=80?'B':t>=60?'C':'D'):'—';
+}
+function addExtra() {
+  const inp=document.getElementById('epInp'),v=inp.value.trim(); if(!v) return;
+  const d=document.createElement('div'); d.style.cssText='font-size:12px;color:var(--mt);padding:5px 0;border-top:1px solid var(--bd);display:flex;justify-content:space-between';
+  d.innerHTML=`<span>· ${v}</span><span style="cursor:pointer;color:var(--er)" onclick="this.parentNode.remove()">×</span>`;
+  document.getElementById('epList').appendChild(d); inp.value='';
+}
+
+// ── OWN V&B ──
+const vbDefs = [
+  {n:"Punching above your weight", d:"This means that you go above and beyond to do the hard work everyday."},
+  {n:"Solving the hard problems", d:"The talent isn't shy to tackle hard problems or take on difficult tasks for the team."},
+  {n:"Deliver high quality work consistently", d:"The talent has an excellent command of his/her/their deliverables and is impeccable in delivering great work."},
+  {n:"Treat others well", d:"The talent is polite and courteous in relating with other team members in the organisation."},
+  {n:"Ability to work in a team", d:"The talent collaborates well with people within the team and outside the team."},
+  {n:"Never stop learning", d:"Employee shows ability to remain flexible, continually improve and seek after personal growth."}
+];
+const rats = [{l:"Needs\nImprov.",s:25},{l:"Average",s:50},{l:"Effective",s:75},{l:"Strong",s:90},{l:"Outstanding",s:100}];
+const empVbRatings = [{lbl:'Strong',score:90},{lbl:'Effective',score:75},{lbl:'Outstanding',score:100},{lbl:'Strong',score:90},{lbl:'Effective',score:75},{lbl:'Strong',score:90}];
+
+function buildMgrVB() {
+  const c = document.getElementById('mvbList'); c.innerHTML='';
+  vbDefs.forEach((b,i) => {
+    const d = document.createElement('div'); d.className='vb-card';
+    d.innerHTML=`<div class="vb-top"><div><div class="vb-name">${b.n}</div><div class="vb-desc">${b.d}</div></div><span class="vb-pill vbp-n" id="mvbp${i}">Not yet rated</span></div><div class="r-row">${rats.map((r,j)=>`<button class="r-btn" id="mrb${i}_${j}" onclick="selMgrVB(${i},${j},${r.s})"><span class="r-lbl">${r.l.replace('\n','<br>')}</span><span class="r-sc">${r.s}</span></button>`).join('')}</div>`;
+    c.appendChild(d);
+  });
+}
+function selMgrVB(bi,ri,sc) {
+  st.mvb[bi]=sc;
+  rats.forEach((_,j)=>{const b=document.getElementById(`mrb${bi}_${j}`); if(b) b.classList.toggle('sel',j===ri);});
+  const p=document.getElementById('mvbp'+bi); if(p){p.textContent=rats[ri].l.replace('\n',' ');p.className='vb-pill vbp-r';}
+  const avg=Math.round(Object.values(st.mvb).reduce((a,b)=>a+b,0)/6);
+  document.getElementById('mvbTotal').textContent=avg>0?avg+'%':'—';
+}
+
+// ── OWN LEARNING ──
+function addMgrLrn() {
+  const d=document.createElement('div'); d.className='lrn-row';
+  d.innerHTML=`<input class="lrn-inp" placeholder="e.g. Leadership fundamentals"/><input class="lrn-inp" placeholder="e.g. Coursera"/><input class="lrn-inp" placeholder="e.g. Better team delegation"/><button class="rm-btn" onclick="this.closest('.lrn-row').remove()">×</button>`;
+  document.getElementById('mlrnList').appendChild(d);
+}
+
+// ── OWN SUMMARY ──
+function updMgrSummary() {
+  const kpi=Math.round(st.mkpi.reduce((a,b)=>a+b,0));
+  const vbVals=Object.values(st.mvb);
+  const vb=vbVals.length?Math.round(vbVals.reduce((a,b)=>a+b,0)/6):0;
+  const avg=kpi&&vb?Math.round((kpi+vb)/2):kpi||vb;
+  document.getElementById('msumKPI').textContent=kpi?kpi+'%':'—';
+  document.getElementById('msumVB').textContent=vb?vb+'%':'—';
+  document.getElementById('msumAvg').textContent=avg?avg+'%':'—';
+  st.lastKpi=kpi; st.lastVb=vb;
+}
+function submitOwnAppraisal() {
+  document.getElementById('confKPI').textContent=st.lastKpi?st.lastKpi+'%':'—';
+  document.getElementById('confVB').textContent=st.lastVb?st.lastVb+'%':'—';
+  hideAll(); document.getElementById('s7').classList.add('on'); window.scrollTo(0,0);
+}
+
+// ── REVIEW V&B (side by side) ──
+function buildRevVB() {
+  const c=document.getElementById('revVbList'); c.innerHTML='';
+  vbDefs.forEach((b,i) => {
+    const d=document.createElement('div'); d.className='sbs-vb-pair';
+    d.innerHTML=`
+      <div class="sbs-vb-cell emp">
+        <div class="sbs-vb-name">${b.n}</div>
+        <div class="sbs-vb-desc">${b.d}</div>
+        <div style="font-size:11px;color:var(--mt);margin-bottom:6px;font-weight:600">Esere's self-rating</div>
+        <span class="sbs-sel-pill">${empVbRatings[i].lbl} · ${empVbRatings[i].score}</span>
+      </div>
+      <div class="sbs-vb-cell mgr">
+        <div style="font-size:11px;color:var(--mt);margin-bottom:8px;font-weight:600">Your rating</div>
+        <div class="r-row">${rats.map((r,j)=>`<button class="r-btn" id="rvb${i}_${j}" onclick="selRevVB(${i},${j},${r.s})"><span class="r-lbl">${r.l.replace('\n','<br>')}</span><span class="r-sc">${r.s}</span></button>`).join('')}</div>
+        <span class="vb-pill vbp-n" id="rvbp${i}" style="display:inline-block;margin-top:8px">Not yet rated</span>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+function selRevVB(bi,ri,sc) {
+  st.revVb[bi]=sc;
+  rats.forEach((_,j)=>{const b=document.getElementById(`rvb${bi}_${j}`); if(b) b.classList.toggle('sel',j===ri);});
+  const p=document.getElementById('rvbp'+bi); if(p){p.textContent=rats[ri].l.replace('\n',' ');p.className='vb-pill vbp-r';}
+  const avg=Math.round(Object.values(st.revVb).reduce((a,b)=>a+b,0)/6);
+  document.getElementById('revVbScore').textContent=avg>0?avg+'%':'—'; st.revVbTotal=avg;
+}
+
+// ── REVIEW KPI ──
+function revCalc(i,tgt,wt) {
+  const v=parseFloat(document.getElementById('r'+i).value);
+  const pp=document.getElementById('rp'+i),gp=document.getElementById('rg'+i);
+  if(isNaN(v)){pp.textContent='Enter actual to calculate';pp.className='sbs-achieved';gp.textContent='—';gp.className='gtag gN';st.revKpi[i]=0;updRevKpiTotal();return;}
+  const p=Math.min(100,(v/tgt)*100); st.revKpi[i]=p*(wt/100);
+  pp.textContent=`Achievement: ${Math.round(p)}%`; pp.className='sbs-achieved v';
+  const g=p>90?'A':p>=80?'B':p>=60?'C':'D'; gp.textContent=g; gp.className='gtag g'+g; updRevKpiTotal();
+}
+function updRevKpiTotal() {
+  const t=Math.round(st.revKpi.reduce((a,b)=>a+b,0));
+  const g=t>90?'A':t>=80?'B':t>=60?'C':'D';
+  const lbl=t>90?'A — Exceeds Expectation':t>=80?'B — Meets Expectation':t>=60?'C — Partially Meets':'D — Below Expectation';
+  document.getElementById('revKpiTot').textContent=t>0?t+'%':'—';
+  document.getElementById('revKpiTotGr').textContent=t>0?lbl:'Enter scores to calculate';
+  document.getElementById('revKpiTotGr').style.color=t>0?'var(--y)':'rgba(255,255,255,.4)';
+  if(t>0){document.getElementById('revKpiScore').textContent=t+'%';document.getElementById('revKpiGrade').textContent=g;}
+  st.revKpiTotal=t;
+}
+
+// ── REVIEW LEARNING ──
+const empLrnData=[
+  {course:'Meta Blueprint: Social Media Strategy',platform:'Meta',app:'Improved paid social campaign management'},
+  {course:'Canva Design School',platform:'Canva',app:'Faster content creation for Instagram stories'},
+  {course:'Google Analytics 4 Fundamentals',platform:'Google',app:'Better reporting and audience insights'},
+];
+function buildRevLrn() {
+  const c=document.getElementById('revLrnList'); c.innerHTML='';
+  empLrnData.forEach((l,i) => {
+    const d=document.createElement('div'); d.className='lrn-review-row';
+    d.innerHTML=`<div class="lrn-review-top"><div><div class="lrn-field-val">${l.course}</div><div class="lrn-field-sub">Course / Activity</div></div><div><div class="lrn-field-val">${l.platform}</div><div class="lrn-field-sub">Platform</div></div><div><div class="lrn-field-val">${l.app}</div><div class="lrn-field-sub">Business Application</div></div><div class="cosign-btns"><button class="cosign-btn" id="ca${i}" onclick="cosign(${i},'approve')">✓ Approve</button><button class="cosign-btn" id="cf${i}" onclick="cosign(${i},'flag')">⚑ Flag</button></div></div>`;
+    c.appendChild(d);
+  });
+}
+function cosign(i,action) {
+  document.getElementById('ca'+i).className='cosign-btn'+(action==='approve'?' approved':'');
+  document.getElementById('cf'+i).className='cosign-btn'+(action==='flag'?' flagged':'');
+}
+function submitReview() {
+  document.getElementById('revConfKpi').textContent=st.revKpiTotal?st.revKpiTotal+'%':'—';
+  document.getElementById('revConfVb').textContent=st.revVbTotal?st.revVbTotal+'%':'—';
+  hideAll(); document.getElementById('r4').classList.add('on'); window.scrollTo(0,0);
+}
+
+// ── INIT ──
+buildMgrVB(); buildRevVB(); buildRevLrn(); addMgrLrn(); updW();
+</script>
+</body>
+</html>
